@@ -28,7 +28,7 @@ export default function AuthScreen() {
       <div className="w-full max-w-[380px]">
         <div className="flex items-center justify-center gap-2.5 mb-6">
           <Logo size={34} />
-          <span className="text-[18px] font-semibold tracking-tight">Mạch Việc</span>
+          <span className="text-[18px] font-semibold tracking-tight">Mộc Tệp</span>
         </div>
         <div className="panel rounded-2xl p-6 sm:p-7">
           <Segmented className="w-full [&>button]:flex-1" value={mode} onChange={(m) => { setMode(m); setMsg(null) }}

@@ -1,4 +1,4 @@
-# Mạch Việc
+# Mộc Tệp
 
 Tasks and files for a small team. Every project has a Kanban board for tasks and a board of file groups, and every file keeps its full version history. One admin runs the workspace and picks a lead for each project.
 
@@ -10,7 +10,7 @@ Vietnamese setup guide: [docs/SETUP_VI.md](docs/SETUP_VI.md). Roles and flows: [
 
 ## Why
 
-Student groups and small teams usually share files through chat apps and Google Drive links. Files get lost in the chat, nobody knows which copy is the latest, and anyone can overwrite the version that was already submitted. Mạch Việc keeps one board per project, numbers every upload, and lets an admin freeze what must not change.
+Student groups and small teams usually share files through chat apps and Google Drive links. Files get lost in the chat, nobody knows which copy is the latest, and anyone can overwrite the version that was already submitted. Mộc Tệp keeps one board per project, numbers every upload, and lets an admin freeze what must not change.
 
 ## Features
 

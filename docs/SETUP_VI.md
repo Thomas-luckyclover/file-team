@@ -1,4 +1,4 @@
-# Hướng dẫn cài đặt Mạch Việc
+# Hướng dẫn cài đặt Mộc Tệp
 
 Tài liệu này đi từ lúc có tài khoản Supabase tới lúc cả nhóm dùng được web. Phần 1 đến phần 4 chỉ làm một lần. Phần 5 làm mỗi khi có dự án mới.
 

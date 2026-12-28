@@ -1,6 +1,6 @@
-# User Stories — Mạch Việc
+# User Stories — Mộc Tệp
 
-Mạch Việc is a shared file space for small teams (student groups, clubs, freelance squads). Files live in **projects**; each project is split into **groups** shown as vertical columns, like a Kanban board.
+Mộc Tệp is a shared file space for small teams (student groups, clubs, freelance squads). Files live in **projects**; each project is split into **groups** shown as vertical columns, like a Kanban board.
 
 This document lists the product backlog as user stories with acceptance criteria. Acceptance criteria are written in Given / When / Then form so they can be turned into test cases directly.
 

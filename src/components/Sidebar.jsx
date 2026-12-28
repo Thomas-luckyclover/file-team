@@ -9,7 +9,7 @@ export default function Sidebar({ user, myName, isAdmin, projects, pid, onSelect
     <div className="panel h-full flex flex-col rounded-2xl overflow-hidden">
       <div className="flex items-center gap-2.5 px-4 h-14 shrink-0">
         <Logo size={28} />
-        <span className="font-semibold text-[15px] tracking-tight flex-1">Mạch Việc</span>
+        <span className="font-semibold text-[15px] tracking-tight flex-1">Mộc Tệp</span>
         <IconButton label="Đóng menu" className="lg:hidden -mr-1.5" onClick={() => setOpen(false)}><X size={17} /></IconButton>
       </div>
 
