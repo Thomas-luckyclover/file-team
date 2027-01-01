@@ -8,7 +8,7 @@ import { PRIORITIES, STATUSES } from './TasksView'
 export default function TaskDialog({ task, defaults, project, members, me, perm, isAdmin, nameOf, onClose, onSave, onDelete, onApprove, onReturn }) {
   const isNew = !task
   const [f, setF] = useState(() => ({
-    title: task?.title || '', description: task?.description || '', status: task?.status || defaults?.status || 'todo',
+    title: task?.title || defaults?.title || '', description: task?.description || '', status: task?.status || defaults?.status || 'todo',
     priority: task?.priority || 'medium', difficulty: task?.difficulty || 'medium', assignee: task?.assignee || '', due_date: task?.due_date || '',
   }))
   const [busy, setBusy] = useState(false)

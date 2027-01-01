@@ -14,6 +14,7 @@ import MembersDialog from './MembersDialog'
 import EmptyState from './EmptyState'
 import DashboardView from './DashboardView'
 import ContribView from './ContribView'
+import MeetingView from './MeetingView'
 
 const DEFAULT_GROUPS = [
   { name: 'Tài liệu', color: GROUP_COLORS[0] }, { name: 'Thiết kế', color: GROUP_COLORS[6] }, { name: 'Mã nguồn', color: GROUP_COLORS[7] },
@@ -288,6 +289,10 @@ export default function Workspace({ user }) {
             ) : tab === 'dashboard' ? (
               <DashboardView project={project} perm={perm} tasks={tasks} files={files} versions={versions} people={people} me={me} nameOf={nameOf}
                 onOpenTask={(t) => setTaskEdit({ task: t })} onOpenFile={(id) => setOpenFileId(id)} onShowTasks={() => { setTab('tasks'); setQ('') }} />
+            ) : tab === 'meet' ? (
+              <MeetingView project={project} tasks={tasks} people={people} me={me} perm={perm} nameOf={nameOf} ask={ask}
+                onSetDifficulty={(t, d) => api.updateTask(t.id, { difficulty: d }).then(() => loadAll())}
+                onCreateTask={(d) => setTaskEdit({ defaults: { status: 'todo', ...d } })} />
             ) : tab === 'contrib' ? (
               <ContribView project={project} tasks={tasks} scores={scores} people={people} me={me} admins={admins} perm={perm} nameOf={nameOf} />
             ) : (

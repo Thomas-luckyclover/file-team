@@ -96,6 +96,48 @@ export function createSupabaseApi(url, key) {
     async updateTask(id, patch) { one(await sb.from('tasks').update(patch).eq('id', id).select()) },
     async deleteTask(id) { one(await sb.from('tasks').delete().eq('id', id).select()) },
 
+    // Planning Poker
+    async listRounds(pid) { return ok(await sb.from('poker_rounds').select('*').eq('project_id', pid).order('created_at', { ascending: false }).limit(30)) },
+    async createRound(r) { return one(await sb.from('poker_rounds').insert(r).select()) },
+    async updateRound(id, patch) { one(await sb.from('poker_rounds').update(patch).eq('id', id).select()) },
+    async deleteRound(id) { one(await sb.from('poker_rounds').delete().eq('id', id).select()) },
+    async resetRound(id) {
+      ok(await sb.from('poker_votes').delete().eq('round_id', id))
+      one(await sb.from('poker_rounds').update({ status: 'voting' }).eq('id', id).select())
+    },
+    async listVotes(rid) { return ok(await sb.from('poker_votes').select('voter, card').eq('round_id', rid)) },
+    async pokerVoters(rid) { return ok(await sb.rpc('poker_voters', { rid })).map((r) => r.voter) },
+    async vote(rid, card) { ok(await sb.from('poker_votes').upsert({ round_id: rid, voter: await myEmail(), card }, { onConflict: 'round_id,voter' })) },
+
+    // anonymous retro: cards carry no author
+    async listRetros(pid) { return ok(await sb.from('retros').select('*').eq('project_id', pid).order('created_at', { ascending: false }).limit(30)) },
+    async createRetro(r) { return one(await sb.from('retros').insert(r).select()) },
+    async updateRetro(id, patch) { one(await sb.from('retros').update(patch).eq('id', id).select()) },
+    async deleteRetro(id) { one(await sb.from('retros').delete().eq('id', id).select()) },
+    async listRetroCards(rid) {
+      const [cards, counts] = await Promise.all([
+        sb.from('retro_cards').select('*').eq('retro_id', rid).order('created_at').then(ok),
+        sb.rpc('retro_counts', { rid }).then(ok),
+      ])
+      const ids = cards.map((c) => c.id)
+      const mine = ids.length ? ok(await sb.from('retro_votes').select('card_id').in('card_id', ids)).map((v) => v.card_id) : []
+      const n = Object.fromEntries(counts.map((c) => [c.card_id, Number(c.n)]))
+      return cards.map((c) => ({ ...c, votes: n[c.id] || 0, mine: mine.includes(c.id) }))
+    },
+    async addRetroCard(rid, col, body) { ok(await sb.from('retro_cards').insert({ retro_id: rid, col, body })) },
+    async deleteRetroCard(id) { one(await sb.from('retro_cards').delete().eq('id', id).select()) },
+    async voteRetroCard(cardId, on) {
+      if (on) ok(await sb.from('retro_votes').insert({ card_id: cardId, voter: await myEmail() }))
+      else ok(await sb.from('retro_votes').delete().eq('card_id', cardId).eq('voter', await myEmail()))
+    },
+    subscribeMeet(cb) {
+      const ch = sb.channel('team-meet-' + rand())
+      ;['poker_rounds', 'poker_votes', 'retros', 'retro_cards', 'retro_votes'].forEach((t) =>
+        ch.on('postgres_changes', { event: '*', schema: 'public', table: t }, () => cb(t)))
+      ch.subscribe()
+      return () => sb.removeChannel(ch)
+    },
+
     subscribe(cb) {
       const ch = sb.channel('team-files-' + rand())
       ;['projects', 'project_members', 'groups', 'files', 'file_versions', 'tasks', 'profiles'].forEach((t) =>

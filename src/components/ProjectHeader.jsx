@@ -1,10 +1,11 @@
-import { Download, FolderClosed, KanbanSquare, LayoutDashboard, Trophy, Lock, LockOpen, Menu as MenuIcon, MoreHorizontal, PenLine, Search, Trash2, UserPlus, X } from 'lucide-react'
+import { Download, FolderClosed, UsersRound, KanbanSquare, LayoutDashboard, Trophy, Lock, LockOpen, Menu as MenuIcon, MoreHorizontal, PenLine, Search, Trash2, UserPlus, X } from 'lucide-react'
 import { AvatarStack, Badge, IconButton, Menu, cx, fieldCls } from './ui'
 
 export const TABS = [
   ['tasks', 'Công việc', KanbanSquare],
   ['files', 'Tệp', FolderClosed],
   ['dashboard', 'Tổng quan', LayoutDashboard],
+  ['meet', 'Họp nhóm', UsersRound],
   ['contrib', 'Đóng góp', Trophy],
 ]
 const SEARCHABLE = ['tasks', 'files']

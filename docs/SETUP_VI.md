@@ -21,7 +21,7 @@ Chỉ tạo repo thôi thì chưa đủ: thiếu bước 3, Claude sẽ không t
 4. Dán toàn bộ nội dung tệp vào SQL Editor rồi bấm **Run**.
 5. Thấy dòng "Success. No rows returned" là xong.
 
-Tệp này chạy lại nhiều lần cũng không mất dữ liệu. Mỗi khi app có bản cập nhật cơ sở dữ liệu, bạn chỉ cần chạy lại tệp mới.
+Tệp này chạy lại nhiều lần cũng không mất dữ liệu. Mỗi khi app có bản cập nhật cơ sở dữ liệu, bạn chỉ cần chạy lại tệp mới. Ví dụ bản có tab Họp nhóm cần thêm bảng mới, nên bạn phải chạy lại tệp thì phần bỏ phiếu và góp ý mới dùng được.
 
 Tệp cũng tạo sẵn kho chứa tệp tên `team-files`, nên bạn không cần vào mục Storage.
 

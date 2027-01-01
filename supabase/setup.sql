@@ -468,4 +468,187 @@ begin
   end loop;
 end $$;
 
+-- 8. Planning Poker and anonymous retro
+-- Poker: the lead opens a round (usually for one task), everyone picks a difficulty card,
+-- nobody sees the cards until the lead reveals them.
+create table if not exists public.poker_rounds (
+  id          uuid primary key default gen_random_uuid(),
+  project_id  uuid not null references public.projects(id) on delete cascade,
+  task_id     uuid references public.tasks(id) on delete set null,
+  topic       text not null check (length(trim(topic)) between 1 and 200),
+  status      text not null default 'voting' check (status in ('voting', 'revealed')),
+  result      text check (result in ('easy', 'medium', 'complex', 'very_complex')),
+  created_by  text not null default public.me(),
+  created_at  timestamptz not null default now(),
+  revealed_at timestamptz
+);
+create table if not exists public.poker_votes (
+  round_id   uuid not null references public.poker_rounds(id) on delete cascade,
+  voter      text not null default public.me(),
+  card       text not null check (card in ('1', '2', '4', '8', '?')),
+  updated_at timestamptz not null default now(),
+  primary key (round_id, voter)
+);
+-- Retro: cards keep no author at all, so nobody (not even the admin) can tell who wrote what.
+create table if not exists public.retros (
+  id          uuid primary key default gen_random_uuid(),
+  project_id  uuid not null references public.projects(id) on delete cascade,
+  title       text not null check (length(trim(title)) between 1 and 120),
+  status      text not null default 'open' check (status in ('open', 'closed')),
+  created_by  text not null default public.me(),
+  created_at  timestamptz not null default now()
+);
+create table if not exists public.retro_cards (
+  id         uuid primary key default gen_random_uuid(),
+  retro_id   uuid not null references public.retros(id) on delete cascade,
+  col        text not null check (col in ('good', 'bad', 'action')),
+  body       text not null check (length(trim(body)) between 1 and 500),
+  created_at timestamptz not null default now()
+);
+create table if not exists public.retro_votes (
+  card_id uuid not null references public.retro_cards(id) on delete cascade,
+  voter   text not null default public.me(),
+  primary key (card_id, voter)
+);
+
+create or replace function public.poker_project(rid uuid) returns uuid
+language sql stable security definer set search_path = public as $$ select project_id from public.poker_rounds where id = rid $$;
+create or replace function public.poker_open(rid uuid) returns boolean
+language sql stable security definer set search_path = public as $$ select coalesce((select status = 'voting' from public.poker_rounds where id = rid), false) $$;
+create or replace function public.poker_revealed(rid uuid) returns boolean
+language sql stable security definer set search_path = public as $$ select coalesce((select status = 'revealed' from public.poker_rounds where id = rid), false) $$;
+create or replace function public.retro_project(rid uuid) returns uuid
+language sql stable security definer set search_path = public as $$ select project_id from public.retros where id = rid $$;
+create or replace function public.retro_open(rid uuid) returns boolean
+language sql stable security definer set search_path = public as $$ select coalesce((select status = 'open' from public.retros where id = rid), false) $$;
+create or replace function public.card_retro(cid uuid) returns uuid
+language sql stable security definer set search_path = public as $$ select retro_id from public.retro_cards where id = cid $$;
+
+create or replace function public.poker_before() returns trigger
+language plpgsql as $$
+begin
+  if tg_op = 'INSERT' then
+    new.created_by := public.me(); new.created_at := now(); new.status := 'voting'; new.result := null; new.revealed_at := null;
+  else
+    new.project_id := old.project_id; new.created_by := old.created_by; new.created_at := old.created_at;
+    if new.status = 'revealed' and old.status <> 'revealed' then new.revealed_at := now(); end if;
+    if new.status = 'voting' then new.revealed_at := null; new.result := null; end if;
+  end if;
+  if new.task_id is not null and not exists (select 1 from public.tasks where id = new.task_id and project_id = new.project_id) then
+    raise exception 'Việc này không thuộc dự án';
+  end if;
+  return new;
+end $$;
+drop trigger if exists poker_before on public.poker_rounds;
+create trigger poker_before before insert or update on public.poker_rounds for each row execute function public.poker_before();
+
+create or replace function public.poker_vote_before() returns trigger
+language plpgsql as $$
+begin
+  new.voter := public.me(); new.updated_at := now();
+  if tg_op = 'UPDATE' then new.round_id := old.round_id; end if;
+  return new;
+end $$;
+drop trigger if exists poker_vote_before on public.poker_votes;
+create trigger poker_vote_before before insert or update on public.poker_votes for each row execute function public.poker_vote_before();
+
+create or replace function public.retro_before() returns trigger
+language plpgsql as $$
+begin
+  if tg_op = 'INSERT' then new.created_by := public.me(); new.created_at := now(); new.status := 'open';
+  else new.project_id := old.project_id; new.created_by := old.created_by; new.created_at := old.created_at; end if;
+  new.title := trim(new.title);
+  return new;
+end $$;
+drop trigger if exists retro_before on public.retros;
+create trigger retro_before before insert or update on public.retros for each row execute function public.retro_before();
+
+create or replace function public.retro_card_before() returns trigger
+language plpgsql as $$
+begin
+  new.body := trim(new.body); new.created_at := now();
+  return new;
+end $$;
+drop trigger if exists retro_card_before on public.retro_cards;
+create trigger retro_card_before before insert on public.retro_cards for each row execute function public.retro_card_before();
+
+create or replace function public.retro_vote_before() returns trigger
+language plpgsql as $$ begin new.voter := public.me(); return new; end $$;
+drop trigger if exists retro_vote_before on public.retro_votes;
+create trigger retro_vote_before before insert on public.retro_votes for each row execute function public.retro_vote_before();
+
+alter table public.poker_rounds enable row level security;
+alter table public.poker_votes  enable row level security;
+alter table public.retros       enable row level security;
+alter table public.retro_cards  enable row level security;
+alter table public.retro_votes  enable row level security;
+
+do $$ declare r record; begin
+  for r in select policyname, tablename from pg_policies where schemaname = 'public'
+    and tablename in ('poker_rounds','poker_votes','retros','retro_cards','retro_votes')
+  loop execute format('drop policy %I on public.%I', r.policyname, r.tablename); end loop;
+end $$;
+
+create policy "pk_select" on public.poker_rounds for select to authenticated using (public.can_see(project_id));
+create policy "pk_insert" on public.poker_rounds for insert to authenticated with check (public.can_manage(project_id));
+create policy "pk_update" on public.poker_rounds for update to authenticated using (public.can_manage(project_id)) with check (public.can_manage(project_id));
+create policy "pk_delete" on public.poker_rounds for delete to authenticated using (public.can_manage(project_id));
+
+-- your own card always; everyone's cards only after the lead reveals them
+create policy "pv_select" on public.poker_votes for select to authenticated
+  using (voter = public.me() or (public.poker_revealed(round_id) and public.can_see(public.poker_project(round_id))));
+create policy "pv_insert" on public.poker_votes for insert to authenticated
+  with check (voter = public.me() and public.poker_open(round_id) and public.can_see(public.poker_project(round_id)));
+create policy "pv_update" on public.poker_votes for update to authenticated
+  using (voter = public.me() and public.poker_open(round_id))
+  with check (voter = public.me() and public.poker_open(round_id));
+create policy "pv_delete" on public.poker_votes for delete to authenticated
+  using (voter = public.me() or public.can_manage(public.poker_project(round_id)));
+
+create policy "rt_select" on public.retros for select to authenticated using (public.can_see(project_id));
+create policy "rt_insert" on public.retros for insert to authenticated with check (public.can_manage(project_id));
+create policy "rt_update" on public.retros for update to authenticated using (public.can_manage(project_id)) with check (public.can_manage(project_id));
+create policy "rt_delete" on public.retros for delete to authenticated using (public.can_manage(project_id));
+
+create policy "rc_select" on public.retro_cards for select to authenticated using (public.can_see(public.retro_project(retro_id)));
+create policy "rc_insert" on public.retro_cards for insert to authenticated
+  with check (public.retro_open(retro_id) and public.can_see(public.retro_project(retro_id)));
+create policy "rc_delete" on public.retro_cards for delete to authenticated using (public.can_manage(public.retro_project(retro_id)));
+
+create policy "rv_select" on public.retro_votes for select to authenticated using (voter = public.me());
+create policy "rv_insert" on public.retro_votes for insert to authenticated
+  with check (voter = public.me() and public.retro_open(public.card_retro(card_id)) and public.can_see(public.retro_project(public.card_retro(card_id))));
+create policy "rv_delete" on public.retro_votes for delete to authenticated
+  using (voter = public.me() and public.retro_open(public.card_retro(card_id)));
+
+-- who has voted in a round (names only, never the card)
+create or replace function public.poker_voters(rid uuid) returns table (voter text)
+language sql stable security definer set search_path = public as $$
+  select v.voter from public.poker_votes v where v.round_id = rid and public.can_see(public.poker_project(rid))
+$$;
+-- vote counts per retro card (never who voted)
+create or replace function public.retro_counts(rid uuid) returns table (card_id uuid, n bigint)
+language sql stable security definer set search_path = public as $$
+  select c.id, count(v.voter) from public.retro_cards c left join public.retro_votes v on v.card_id = c.id
+  where c.retro_id = rid and public.can_see(public.retro_project(rid)) group by c.id
+$$;
+revoke all on function public.poker_voters(uuid) from public;
+revoke all on function public.retro_counts(uuid) from public;
+grant execute on function public.poker_voters(uuid), public.retro_counts(uuid) to authenticated;
+
+grant select, insert, update, delete on public.poker_rounds, public.poker_votes, public.retros to authenticated;
+grant select, insert, delete on public.retro_cards, public.retro_votes to authenticated;
+
+do $$
+declare t text;
+begin
+  foreach t in array array['poker_rounds','poker_votes','retros','retro_cards','retro_votes'] loop
+    begin
+      execute format('alter publication supabase_realtime add table public.%I', t);
+    exception when duplicate_object then null;
+              when undefined_object then null;
+    end;
+  end loop;
+end $$;
+
 -- Done. "Success. No rows returned" means it worked.

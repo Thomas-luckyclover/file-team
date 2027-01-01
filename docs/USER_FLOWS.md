@@ -14,6 +14,8 @@
 | Chuyển việc sang Chờ duyệt | Có | Có | Việc của mình |
 | Duyệt hoặc trả lại việc | Có, kể cả việc của trưởng dự án | Có, trừ việc của chính mình | Không |
 | Xóa việc | Có | Có | Không |
+| Mở phiên bỏ phiếu, lật bài, chốt độ khó | Có | Có | Không, chỉ bỏ phiếu |
+| Tạo, kết thúc buổi góp ý, xóa thẻ | Có | Có | Không, chỉ viết thẻ và bấm đồng ý |
 | Khóa nhóm tệp, khóa tệp | Có | Có | Không |
 | Sửa tệp hoặc nhóm đang khóa | Có | Có | Không, chỉ xem và tải về |
 
@@ -46,6 +48,14 @@ Giao diện chỉ ẩn hoặc làm mờ những nút bạn không được dùng
 **Lịch họp (sắp có).** Đăng nhập Google để tạo cuộc họp kèm link Meet. Cuộc họp được thêm vào lịch Google của từng người, nên Google tự nhắc.
 
 **Nhắc việc qua Zalo (sắp có).** Mỗi người nhắn cho bot một lần để liên kết tài khoản. Mỗi sáng lúc 8 giờ, bot gửi một tin gộp các việc sắp đến hạn hoặc đã quá hạn. Bot nhắc họp vào tối hôm trước và 15 phút trước giờ họp. Từ 22 giờ đến 7 giờ sáng bot không gửi gì. Trưởng dự án có thể tắt nhắc hoặc đổi giờ.
+
+## Họp nhóm
+
+Tab Họp nhóm có hai phần, ai trong dự án cũng dùng được.
+
+**Bỏ phiếu độ khó.** Trưởng dự án chọn một việc rồi mở phiên bỏ phiếu. Mỗi người chọn một lá bài: 1 là Dễ, 2 là Vừa, 4 là Khó, 8 là Rất khó, còn dấu hỏi là chưa rõ. Trong lúc bỏ phiếu, mọi người chỉ thấy ai đã chọn chứ không thấy chọn lá nào, kể cả trưởng dự án. Khi trưởng dự án lật bài, cả nhóm thấy lá của từng người. App gợi ý mức được chọn nhiều nhất, nếu hòa thì lấy mức khó hơn. Trưởng dự án chốt một mức và bấm một nút là việc đó được đặt độ khó luôn. Muốn bỏ phiếu lại thì bấm nút bỏ phiếu lại, các lá cũ bị xóa.
+
+**Góp ý ẩn danh.** Trưởng dự án tạo một buổi góp ý. Mọi người viết thẻ vào ba cột: Điều làm tốt, Cần làm tốt hơn và Việc nên làm tiếp. Thẻ không lưu tên người viết, nên không ai biết ai viết thẻ nào, kể cả trưởng dự án và quản trị viên. Mỗi người bấm đồng ý cho những thẻ mình thấy đúng, thẻ nhiều người đồng ý được xếp lên trên. Trưởng dự án có thể biến một thẻ ở cột Việc nên làm tiếp thành việc mới, xóa thẻ không phù hợp và kết thúc buổi góp ý khi xong.
 
 ## Tổng quan và Đóng góp
 

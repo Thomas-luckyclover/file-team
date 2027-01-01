@@ -28,14 +28,17 @@ export function createDemoApi() {
   const me = { email: PERSONAS.admin.email, id: 'demo-admin' }
   let authCb = null
   const listeners = new Set()
+  const meetListeners = new Set()
   const blobs = new Map()
   const db = {
     admins: ['minh.anh@demo.team'],
     profiles: Object.entries(PEOPLE).map(([email, name]) => ({ email, name })),
     projects: [], members: [], groups: [], files: [], versions: [], tasks: [],
+    rounds: [], votes: [], retros: [], cards: [], rvotes: [],
   }
 
   const emit = (t) => setTimeout(() => listeners.forEach((cb) => cb(t)), 0)
+  const emitMeet = (t) => setTimeout(() => meetListeners.forEach((cb) => cb(t)), 0)
   const clone = (x) => JSON.parse(JSON.stringify(x))
   const isAdmin = () => db.admins.includes(me.email)
   const proj = (id) => db.projects.find((p) => p.id === id)
@@ -126,6 +129,22 @@ export function createDemoApi() {
     seedTask(p2, 'Chụp ảnh menu mới', 'doing', 'medium', 'huy@demo.team', 2, { diff: 'medium' })
     seedTask(p2, 'Viết mô tả món cho trang menu', 'todo', 'low', 'linh.chi@demo.team', 3, { diff: 'easy' })
     seedTask(p2, 'Trang menu', 'todo', 'medium', 'minh.anh@demo.team', 7, { diff: 'complex' })
+    // a poker round that is still open and one already decided
+    const tOpen = db.tasks.find((t) => t.project_id === p1.id && t.title.startsWith('Cho phép khách đổi lịch'))
+    const rOpen = { id: uid(), project_id: p1.id, task_id: tOpen?.id || null, topic: tOpen?.title || 'Đổi lịch', status: 'voting', result: null, created_by: 'linh.chi@demo.team', created_at: ago(40), revealed_at: null }
+    const tDone = db.tasks.find((t) => t.project_id === p1.id && t.title.startsWith('Luồng chọn giờ'))
+    const rDone = { id: uid(), project_id: p1.id, task_id: tDone?.id || null, topic: tDone?.title || 'Chọn giờ', status: 'revealed', result: 'very_complex', created_by: 'linh.chi@demo.team', created_at: ago(3000), revealed_at: ago(2990) }
+    db.rounds.push(rOpen, rDone)
+    ;[['thao.vy@demo.team', '8'], ['dang.khoa@demo.team', '4']].forEach(([voter, card]) => db.votes.push({ round_id: rOpen.id, voter, card, updated_at: ago(30) }))
+    ;[['minh.anh@demo.team', '8'], ['linh.chi@demo.team', '8'], ['bao.nam@demo.team', '4'], ['thao.vy@demo.team', '8']].forEach(([voter, card]) => db.votes.push({ round_id: rDone.id, voter, card, updated_at: ago(2995) }))
+    const rt = { id: uid(), project_id: p1.id, title: 'Góp ý tuần này', status: 'open', created_by: 'linh.chi@demo.team', created_at: ago(300) }
+    db.retros.push(rt)
+    ;[['good', 'Chốt ERD sớm nên phần code đỡ phải sửa', 3], ['good', 'Họp ngắn, đúng giờ', 2], ['bad', 'Khách góp ý qua nhiều kênh, dễ sót', 4],
+      ['bad', 'Việc giao sát hạn quá', 1], ['action', 'Gom góp ý của khách vào một tệp chung', 3]].forEach(([col, body, n], i) => {
+      const c = { id: uid(), retro_id: rt.id, col, body, created_at: ago(280 - i * 10) }
+      db.cards.push(c)
+      Object.keys(PEOPLE).slice(1, 1 + n).forEach((voter) => db.rvotes.push({ card_id: c.id, voter }))
+    })
   })()
 
   async function putVersion(f, fileObj, v) {
@@ -183,6 +202,8 @@ export function createDemoApi() {
       db.groups = db.groups.filter((g) => g.project_id !== id)
       db.tasks = db.tasks.filter((t) => t.project_id !== id)
       db.members = db.members.filter((m) => m.project_id !== id)
+      db.rounds = db.rounds.filter((r) => r.project_id !== id)
+      db.retros = db.retros.filter((r) => r.project_id !== id)
       db.projects = db.projects.filter((p) => p.id !== id); emit('projects')
     },
 
@@ -265,6 +286,57 @@ export function createDemoApi() {
       Object.assign(t, patch, { updated_at: now(), done_at: doneAt, approved_by: by }); emit('tasks')
     },
     async deleteTask(id) { const t = db.tasks.find((x) => x.id === id); guard(t && canManage(t.project_id)); db.tasks = db.tasks.filter((x) => x.id !== id); emit('tasks') },
+
+    // Planning Poker
+    async listRounds(pid) { guard(canSee(pid)); return clone(db.rounds.filter((r) => r.project_id === pid).sort((a, b) => b.created_at.localeCompare(a.created_at))) },
+    async createRound(r) {
+      guard(canManage(r.project_id))
+      if (r.task_id && !db.tasks.some((t) => t.id === r.task_id && t.project_id === r.project_id)) fail('Việc này không thuộc dự án')
+      const row = { id: uid(), task_id: null, ...r, status: 'voting', result: null, created_by: me.email, created_at: now(), revealed_at: null }
+      db.rounds.push(row); emitMeet('poker_rounds'); return clone(row)
+    },
+    async updateRound(id, patch) {
+      const r = db.rounds.find((x) => x.id === id); guard(r && canManage(r.project_id))
+      if (patch.status === 'revealed' && r.status !== 'revealed') patch = { ...patch, revealed_at: now() }
+      Object.assign(r, patch); emitMeet('poker_rounds')
+    },
+    async deleteRound(id) { const r = db.rounds.find((x) => x.id === id); guard(r && canManage(r.project_id)); db.rounds = db.rounds.filter((x) => x.id !== id); db.votes = db.votes.filter((v) => v.round_id !== id); emitMeet('poker_rounds') },
+    async resetRound(id) {
+      const r = db.rounds.find((x) => x.id === id); guard(r && canManage(r.project_id))
+      db.votes = db.votes.filter((v) => v.round_id !== id); Object.assign(r, { status: 'voting', result: null, revealed_at: null }); emitMeet('poker_rounds')
+    },
+    async listVotes(rid) {
+      const r = db.rounds.find((x) => x.id === rid); guard(r && canSee(r.project_id))
+      return clone(db.votes.filter((v) => v.round_id === rid && (v.voter === me.email || r.status === 'revealed')).map(({ voter, card }) => ({ voter, card })))
+    },
+    async pokerVoters(rid) { const r = db.rounds.find((x) => x.id === rid); guard(r && canSee(r.project_id)); return db.votes.filter((v) => v.round_id === rid).map((v) => v.voter) },
+    async vote(rid, card) {
+      const r = db.rounds.find((x) => x.id === rid); guard(r && canSee(r.project_id) && r.status === 'voting')
+      const v = db.votes.find((x) => x.round_id === rid && x.voter === me.email)
+      if (v) Object.assign(v, { card, updated_at: now() }); else db.votes.push({ round_id: rid, voter: me.email, card, updated_at: now() })
+      emitMeet('poker_votes')
+    },
+
+    // anonymous retro
+    async listRetros(pid) { guard(canSee(pid)); return clone(db.retros.filter((r) => r.project_id === pid).sort((a, b) => b.created_at.localeCompare(a.created_at))) },
+    async createRetro(r) { guard(canManage(r.project_id)); const row = { id: uid(), ...r, status: 'open', created_by: me.email, created_at: now() }; db.retros.push(row); emitMeet('retros'); return clone(row) },
+    async updateRetro(id, patch) { const r = db.retros.find((x) => x.id === id); guard(r && canManage(r.project_id)); Object.assign(r, patch); emitMeet('retros') },
+    async deleteRetro(id) {
+      const r = db.retros.find((x) => x.id === id); guard(r && canManage(r.project_id))
+      const ids = db.cards.filter((c) => c.retro_id === id).map((c) => c.id)
+      db.rvotes = db.rvotes.filter((v) => !ids.includes(v.card_id)); db.cards = db.cards.filter((c) => c.retro_id !== id); db.retros = db.retros.filter((x) => x.id !== id); emitMeet('retros')
+    },
+    async listRetroCards(rid) {
+      const r = db.retros.find((x) => x.id === rid); guard(r && canSee(r.project_id))
+      return clone(db.cards.filter((c) => c.retro_id === rid).map((c) => ({ ...c, votes: db.rvotes.filter((v) => v.card_id === c.id).length, mine: db.rvotes.some((v) => v.card_id === c.id && v.voter === me.email) })))
+    },
+    async addRetroCard(rid, col, body) { const r = db.retros.find((x) => x.id === rid); guard(r && canSee(r.project_id) && r.status === 'open'); db.cards.push({ id: uid(), retro_id: rid, col, body: body.trim(), created_at: now() }); emitMeet('retro_cards') },
+    async deleteRetroCard(id) { const c = db.cards.find((x) => x.id === id); const r = c && db.retros.find((x) => x.id === c.retro_id); guard(r && canManage(r.project_id)); db.cards = db.cards.filter((x) => x.id !== id); db.rvotes = db.rvotes.filter((v) => v.card_id !== id); emitMeet('retro_cards') },
+    async voteRetroCard(cardId, on) {
+      const c = db.cards.find((x) => x.id === cardId); const r = c && db.retros.find((x) => x.id === c.retro_id); guard(r && canSee(r.project_id) && r.status === 'open')
+      db.rvotes = db.rvotes.filter((v) => !(v.card_id === cardId && v.voter === me.email)); if (on) db.rvotes.push({ card_id: cardId, voter: me.email }); emitMeet('retro_votes')
+    },
+    subscribeMeet(cb) { meetListeners.add(cb); return () => meetListeners.delete(cb) },
 
     subscribe(cb) { listeners.add(cb); return () => listeners.delete(cb) },
   }

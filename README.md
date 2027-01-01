@@ -19,6 +19,7 @@ Student groups and small teams usually share files through chat apps and Google 
 | Projects | Many projects, each with a short code (WEB, SPA) used in task numbers |
 | Roles | One admin with full access everywhere; per project a lead and members, see [docs/USER_FLOWS.md](docs/USER_FLOWS.md) |
 | Dashboard | Done rate, open and overdue counts, tasks finished per day for 14 days, what is due soon, open work per person, recent file updates |
+| Team meetings | Planning Poker on task difficulty (cards hidden until the lead reveals them, one press sets the task's difficulty) and an anonymous retro board whose cards store no author |
 | Contributions | Leaderboard for 7 days, 30 days or all time. Only tasks the lead approved count, weighted by difficulty: Easy 1, Medium 2, Complex 4, Very complex 8. File uploads give no points |
 | Tasks | Kanban or a spreadsheet-style checking sheet. The lead creates and assigns tasks with difficulty and due date, can plan week by week (Mon to Sun, due date pre-filled), filter by member and approve or return work. Members see only their own tasks and move them up to Review |
 | Groups | Named, coloured columns you can add, rename, reorder and delete |
@@ -100,6 +101,7 @@ src/
     DashboardView.jsx  Project overview
     ContribView.jsx    Contribution leaderboard
     ChecklistView.jsx  Checking sheet with weekly planning
+    MeetingView.jsx    Planning Poker and anonymous retro
     charts.jsx         Small chart pieces
     TaskDialog.jsx     create and edit a task
     MembersDialog.jsx  members and roles
