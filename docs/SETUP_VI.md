@@ -1,12 +1,23 @@
 # Hướng dẫn cài đặt Mộc Tệp
 
-Tài liệu này đi từ lúc có tài khoản Supabase tới lúc cả nhóm dùng được web. Phần 1 đến phần 4 chỉ làm một lần. Phần 5 làm mỗi khi có dự án mới.
+Tài liệu này đi từ lúc tạo repo tới lúc cả nhóm dùng được web. Phần 1 đến phần 5 chỉ làm một lần. Phần 6 làm mỗi khi có dự án mới.
 
-## 1. Tạo bảng trên Supabase
+## 1. Tạo repo và cho Claude quyền đẩy code
+
+Bỏ qua phần này nếu bạn tự đưa code lên GitHub bằng tệp nén.
+
+1. Vào github.com/new. Đặt tên repo là `team-files`, chọn **Private**. Không tick README, .gitignore hay license vì code đã có sẵn. Bấm **Create repository**.
+2. Vào https://github.com/apps/claude/installations/select_target, chọn tài khoản của bạn rồi bấm **Configure**.
+3. Ở mục **Repository access**, nếu đang chọn **Only select repositories** thì bấm **Select repositories**, thêm `team-files` rồi bấm **Save**. Nếu đang chọn **All repositories** thì không cần làm gì.
+4. Nhắn Claude là đã tạo xong repo để Claude đẩy code lên.
+
+Chỉ tạo repo thôi thì chưa đủ: thiếu bước 3, Claude sẽ không thấy repo và không đẩy code được.
+
+## 2. Tạo bảng trên Supabase
 
 1. Đăng nhập Supabase, mở project của bạn.
 2. Ở thanh bên trái, chọn **SQL Editor**.
-3. Mở tệp `supabase/setup.sql` trong repo. Tìm dòng có `admin@example.com` và thay bằng Gmail của bạn. Gmail này sẽ là tài khoản quản trị viên duy nhất.
+3. Mở tệp `supabase/setup.sql` trong repo. Tìm dòng có `adminexample.com` và thay bằng Gmail của bạn. Gmail này sẽ là tài khoản quản trị viên duy nhất.
 4. Dán toàn bộ nội dung tệp vào SQL Editor rồi bấm **Run**.
 5. Thấy dòng "Success. No rows returned" là xong.
 
@@ -14,15 +25,15 @@ Tệp này chạy lại nhiều lần cũng không mất dữ liệu. Mỗi khi 
 
 Tệp cũng tạo sẵn kho chứa tệp tên `team-files`, nên bạn không cần vào mục Storage.
 
-## 2. Cài đặt đăng nhập
+## 3. Cài đặt đăng nhập
 
 Vào **Authentication** ở thanh bên trái.
 
 **Xác nhận email.** Mở **Sign In / Providers**, chọn **Email**. Gói miễn phí chỉ gửi được vài email xác nhận mỗi giờ. Nếu muốn cả nhóm tạo tài khoản nhanh, hãy tắt **Confirm email** rồi bấm **Save**. Nếu giữ bật, mỗi người phải bấm vào link trong email trước khi đăng nhập.
 
-**Địa chỉ web.** Phần này làm sau khi có link web ở phần 3. Mở **URL Configuration**, điền link web vào ô **Site URL**, thêm cùng link đó vào **Redirect URLs** rồi bấm **Save**. Nhờ vậy link xác nhận trong email sẽ mở đúng trang của bạn.
+**Địa chỉ web.** Phần này làm sau khi có link web ở phần 4. Mở **URL Configuration**, điền link web vào ô **Site URL**, thêm cùng link đó vào **Redirect URLs** rồi bấm **Save**. Nhờ vậy link xác nhận trong email sẽ mở đúng trang của bạn.
 
-## 3. Đưa web lên GitHub Pages
+## 4. Đưa web lên GitHub Pages
 
 GitHub Pages miễn phí chỉ chạy với repo công khai. Repo công khai không lộ gì quan trọng: tệp `.env` và tệp SQL có Gmail thật của bạn không bao giờ được đưa lên.
 
@@ -39,18 +50,18 @@ Hai biến ở bước 4 chỉ là khóa công khai, ai mở web cũng thấy đ
 
 Nếu bỏ trống hai biến, web vẫn chạy nhưng ở chế độ dùng thử với dữ liệu mẫu.
 
-Sau bước này, quay lại phần 2 để điền **Site URL**.
+Sau bước này, quay lại phần 3 để điền **Site URL**.
 
-## 4. Tạo tài khoản quản trị viên
+## 5. Tạo tài khoản quản trị viên
 
 1. Mở link web, chọn **Tạo tài khoản**.
-2. Nhập đúng Gmail bạn đã điền ở phần 1 và đặt mật khẩu từ 6 ký tự trở lên.
+2. Nhập đúng Gmail bạn đã điền ở phần 2 và đặt mật khẩu từ 6 ký tự trở lên.
 3. Nếu vẫn bật xác nhận email, mở hộp thư và bấm vào link xác nhận.
 4. Đăng nhập. App hỏi tên hiển thị, đây là tên cả nhóm sẽ thấy.
 
 Bạn phải là người tạo tài khoản đầu tiên. Ai đăng ký bằng Gmail khác sẽ chỉ là người dùng thường.
 
-## 5. Lập một dự án mới
+## 6. Lập một dự án mới
 
 Làm phần này mỗi khi bắt đầu một dự án.
 
@@ -66,7 +77,7 @@ Làm phần này mỗi khi bắt đầu một dự án.
 
 **Lên việc tuần đầu.** Trưởng dự án mở tab Công việc, chọn Bảng kiểm rồi Theo tuần. Ở mỗi ngày, bấm Thêm việc, gõ tên, chọn người làm và độ khó. Hạn chót tự điền theo ngày đó.
 
-## 6. Mỗi tuần
+## 7. Mỗi tuần
 
 1. Thành viên làm xong việc thì chuyển sang Chờ duyệt.
 2. Trưởng dự án lọc Chờ duyệt trong Bảng kiểm rồi bấm Duyệt hoặc Trả lại kèm ghi chú.
@@ -74,14 +85,14 @@ Làm phần này mỗi khi bắt đầu một dự án.
 4. Cuối tuần, mở tab Đóng góp để xem điểm. Điểm chỉ tính cho việc đã duyệt: Dễ 1, Vừa 2, Khó 4, Rất khó 8.
 5. Lên việc cho tuần sau bằng nút chuyển tuần trong Bảng kiểm.
 
-## 7. Khi gặp lỗi
+## 8. Khi gặp lỗi
 
 **Báo sai email hoặc mật khẩu.** Kiểm tra lại mật khẩu. Nếu đang bật xác nhận email, xem người đó đã bấm link xác nhận chưa.
 
 **Đăng nhập được nhưng không thấy dự án.** Gmail dùng để đăng nhập chưa được thêm vào dự án, hoặc gõ sai một chữ. Mở bảng Thành viên để kiểm tra.
 
-**Không có nút Tạo dự án.** Bạn đang đăng nhập bằng Gmail không phải quản trị viên. Kiểm tra lại Gmail đã điền ở phần 1, sửa trong tệp SQL rồi chạy lại.
+**Không có nút Tạo dự án.** Bạn đang đăng nhập bằng Gmail không phải quản trị viên. Kiểm tra lại Gmail đã điền ở phần 2, sửa trong tệp SQL rồi chạy lại.
 
-**Không nhận được email xác nhận.** Gói miễn phí đã hết lượt gửi trong giờ đó. Chờ một lúc, hoặc tắt Confirm email như ở phần 2.
+**Không nhận được email xác nhận.** Gói miễn phí đã hết lượt gửi trong giờ đó. Chờ một lúc, hoặc tắt Confirm email như ở phần 3.
 
 **Tải tệp lên bị lỗi.** Gói miễn phí của Supabase chỉ nhận tệp tối đa 50 MB.
