@@ -6,9 +6,9 @@ Tài liệu này đi từ lúc tạo repo tới lúc cả nhóm dùng được w
 
 Bỏ qua phần này nếu bạn tự đưa code lên GitHub bằng tệp nén.
 
-1. Vào github.com/new. Đặt tên repo là `team-files`, chọn **Private**. Không tick README, .gitignore hay license vì code đã có sẵn. Bấm **Create repository**.
+1. Vào github.com/new. Đặt tên repo là `file-team`, chọn **Private**. Không tick README, .gitignore hay license vì code đã có sẵn. Bấm **Create repository**.
 2. Vào https://github.com/apps/claude/installations/select_target, chọn tài khoản của bạn rồi bấm **Configure**.
-3. Ở mục **Repository access**, nếu đang chọn **Only select repositories** thì bấm **Select repositories**, thêm `team-files` rồi bấm **Save**. Nếu đang chọn **All repositories** thì không cần làm gì.
+3. Ở mục **Repository access**, nếu đang chọn **Only select repositories** thì bấm **Select repositories**, thêm `file-team` rồi bấm **Save**. Nếu đang chọn **All repositories** thì không cần làm gì.
 4. Nhắn Claude là đã tạo xong repo để Claude đẩy code lên.
 
 Chỉ tạo repo thôi thì chưa đủ: thiếu bước 3, Claude sẽ không thấy repo và không đẩy code được.
@@ -44,7 +44,7 @@ GitHub Pages miễn phí chỉ chạy với repo công khai. Repo công khai kh�
    - `VITE_SUPABASE_URL`: Project URL của Supabase.
    - `VITE_SUPABASE_ANON_KEY`: anon key hoặc publishable key của Supabase.
 5. Mở tab **Actions**, chọn **Deploy to GitHub Pages**, bấm **Run workflow**.
-6. Chờ khoảng hai phút. Link web có dạng `https://<tên-tài-khoản>.github.io/team-files/`.
+6. Chờ khoảng hai phút. Link web có dạng `https://<tên-tài-khoản>.github.io/file-team/`.
 
 Hai biến ở bước 4 chỉ là khóa công khai, ai mở web cũng thấy được. Tuyệt đối không dùng khóa `service_role` ở đây.
 
