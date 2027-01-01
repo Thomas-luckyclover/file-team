@@ -47,7 +47,7 @@ export default function ChecklistView({ project, tasks, people, me, perm, isAdmi
   return (
     <div className="flex-1 min-h-0 flex flex-col gap-3">
       <div className="flex flex-wrap items-center gap-2">
-        <Segmented value={scope} onChange={setScope} options={[['week', 'Theo tuần'], ['all', 'Tất cả']]} className="bg-white" />
+        <Segmented value={scope} onChange={setScope} options={[['week', 'Theo tuần'], ['all', 'Tất cả']]} />
         {scope === 'week' && (
           <div className="flex items-center gap-1 rounded-lg bg-white ring-1 ring-line pl-1 pr-1 h-8">
             <IconButton label="Tuần trước" className="size-6" onClick={() => setWeek(addDays(week, -7))}><ChevronLeft size={16} /></IconButton>

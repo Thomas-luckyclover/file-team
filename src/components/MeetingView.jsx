@@ -29,7 +29,7 @@ export default function MeetingView(props) {
   return (
     <div className="flex-1 min-h-0 overflow-y-auto thin-scroll pb-2">
       <div className="flex flex-wrap items-center gap-2 mb-3">
-        <Segmented value={mode} onChange={setMode} options={[['poker', 'Bỏ phiếu độ khó'], ['retro', 'Góp ý ẩn danh']]} className="bg-white" />
+        <Segmented value={mode} onChange={setMode} options={[['poker', 'Bỏ phiếu độ khó'], ['retro', 'Góp ý ẩn danh']]} />
         <span className="text-[12.5px] text-ink-2">
           {mode === 'poker' ? 'Mỗi người chọn một lá bài, lật cùng lúc để không ai bị ảnh hưởng bởi người khác.' : 'Không ai biết ai viết thẻ nào, kể cả trưởng dự án và quản trị viên.'}
         </span>

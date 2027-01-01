@@ -1,4 +1,4 @@
-import { Coffee, Lock, LogOut, MoreHorizontal, PenLine, Plus, X } from 'lucide-react'
+import { Coffee, Crown, Lock, LogOut, MoreHorizontal, PenLine, Plus, X } from 'lucide-react'
 import { api } from '../lib/api'
 import { Avatar, IconButton, Logo, Menu, Segmented, cx } from './ui'
 
@@ -37,7 +37,7 @@ export default function Sidebar({ user, myName, isAdmin, projects, pid, onSelect
             <span className={cx('shrink-0 min-w-8 h-5 px-1 rounded-md grid place-items-center text-[10.5px] font-bold tracking-wide',
               p.id === pid ? 'bg-brand text-white' : 'bg-subtle text-ink-2 ring-1 ring-line-strong/70')}>{p.code}</span>
             <span className="flex-1 min-w-0 truncate">{p.name}</span>
-            {p.member_role === 'lead' && <span title="Bạn là trưởng dự án" className="shrink-0 text-[10.5px] font-semibold text-brand-strong bg-brand-soft rounded px-1 leading-4">Trưởng</span>}
+            {p.member_role === 'lead' && <span title="Bạn là trưởng dự án" className="shrink-0 text-brand"><Crown size={13} aria-label="Bạn là trưởng dự án" /></span>}
             {p.locked && <Lock size={13} className="shrink-0 text-warn" aria-label="Đang khóa" />}
           </button>
         ))}

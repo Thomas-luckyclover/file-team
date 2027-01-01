@@ -41,7 +41,7 @@ export default function ContribView({ project, tasks, scores, people, me, admins
   return (
     <div className="flex-1 min-h-0 overflow-y-auto thin-scroll -mx-1 px-1 pb-4">
       <div className="flex flex-wrap items-center gap-2 mb-3">
-        <Segmented value={period} onChange={setPeriod} options={PERIODS} className="bg-white" />
+        <Segmented value={period} onChange={setPeriod} options={PERIODS} />
         <span className="text-[12.5px] text-ink-2 tabular-nums">{d.nDone} việc đã duyệt, {d.total} điểm</span>
       </div>
 

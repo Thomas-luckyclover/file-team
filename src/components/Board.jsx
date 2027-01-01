@@ -54,12 +54,11 @@ function Column({ g, first, last, L, perm, nameOf, files, all, term, onEdit, onM
     <section aria-label={`Nhóm ${g.name}`}
       onDragOver={onDragOver} onDragLeave={(e) => !e.currentTarget.contains(e.relatedTarget) && setOver(false)} onDrop={onDrop}
       className={cx('lane snap-start w-[min(284px,84vw)] shrink-0 max-h-full flex flex-col rounded-2xl transition-shadow', over && 'ring-2 ring-brand')}>
-      <span className="h-1 mx-3 rounded-b-full shrink-0" style={{ background: g.color }} aria-hidden />
       <header className="flex items-center gap-2 pl-3.5 pr-1.5 h-11 shrink-0">
-        <span className="size-2.5 rounded-full shrink-0" style={{ background: g.color, boxShadow: `0 0 0 3px ${g.color}2e` }} />
+        <span className="size-2.5 rounded-full shrink-0" style={{ background: g.color }} />
         <h2 className="flex-1 min-w-0 font-semibold text-[13.5px] truncate" title={g.name}>{g.name}</h2>
         {locked && <Lock size={13} className="text-warn shrink-0" aria-label={g.locked ? 'Nhóm đang khóa' : 'Dự án đang khóa'} />}
-        <span className="text-[12px] font-semibold text-ink-2 tabular-nums">{count}</span>
+        <span className="text-[12.5px] text-muted tabular-nums">{count}</span>
         <IconButton label={`Tải cả nhóm ${g.name} thành tệp nén`} onClick={onZip} className="size-7"><Download size={15} /></IconButton>
         <Menu trigger={<IconButton label="Tùy chọn nhóm" className="size-7"><MoreHorizontal size={16} /></IconButton>} items={[
           { label: 'Đổi tên và màu', icon: Palette, onClick: onEdit, disabled: !canEdit },
@@ -85,7 +84,7 @@ function Column({ g, first, last, L, perm, nameOf, files, all, term, onEdit, onM
         <div className="p-2 pt-1">
           <input ref={input} type="file" multiple hidden onChange={(e) => { const l = [...e.target.files]; e.target.value = ''; if (l.length) onUpload(l) }} />
           <button onClick={() => input.current.click()}
-            className="w-full flex items-center justify-center gap-1.5 rounded-lg h-9 text-[13px] font-medium text-muted hover:text-brand-strong hover:bg-white/80 transition-colors cursor-pointer">
+            className="w-full flex items-center justify-center gap-1.5 rounded-lg h-9 text-[13px] font-medium text-muted hover:text-brand-strong hover:bg-white transition-colors cursor-pointer">
             <Upload size={15} /> Tải tệp lên
           </button>
         </div>

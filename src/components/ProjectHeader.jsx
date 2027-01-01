@@ -17,7 +17,7 @@ export default function ProjectHeader({ project, people, perm, isMember, tab, se
     <header className="panel rounded-2xl shrink-0">
       <div className="flex items-center gap-3 px-3 sm:px-5 pt-3 sm:pt-4">
         <IconButton label="Mở menu" className="lg:hidden -ml-1" onClick={onMenu}><MenuIcon size={19} /></IconButton>
-        <span className="hidden sm:grid shrink-0 h-9 min-w-9 px-1.5 place-items-center rounded-lg bg-brand text-white text-[12px] font-bold tracking-wide btn-3d">{project.code}</span>
+        <span className="hidden sm:grid shrink-0 h-9 min-w-9 px-1.5 place-items-center rounded-lg bg-brand text-white text-[12px] font-bold tracking-wide">{project.code}</span>
         <div className="flex-1 min-w-0">
           <div className="flex items-center gap-2">
             <h1 className="text-[17px] sm:text-[19px] font-semibold tracking-tight truncate">{project.name}</h1>
@@ -46,12 +46,12 @@ export default function ProjectHeader({ project, people, perm, isMember, tab, se
       </div>
 
       <div className="flex items-end gap-3 px-3 sm:px-5 mt-2">
-        <nav className="flex-1 min-w-0 flex gap-1 overflow-x-auto no-scrollbar -mb-px" role="tablist">
+        <nav className="flex-1 min-w-0 flex gap-0.5 overflow-x-auto no-scrollbar -mb-px [mask-image:linear-gradient(to_right,black_calc(100%-28px),transparent)] lg:[mask-image:none]" role="tablist">
           {TABS.map(([id, label, Icon]) => (
             <button key={id} role="tab" aria-selected={tab === id} onClick={() => setTab(id)}
               className={cx('relative flex items-center gap-1.5 h-10 px-2.5 text-[13.5px] font-medium whitespace-nowrap cursor-pointer transition-colors',
                 tab === id ? 'text-ink' : 'text-muted hover:text-ink')}>
-              <Icon size={15} className={tab === id ? 'text-brand' : ''} />{label}
+              <Icon size={15} className={cx('hidden sm:block', tab === id && 'text-brand')} />{label}
               {counts[id] != null && <span className="text-[11.5px] tabular-nums text-muted font-normal">{counts[id]}</span>}
               {tab === id && <span className="absolute left-1.5 right-1.5 -bottom-px h-0.5 rounded-full bg-brand" />}
             </button>

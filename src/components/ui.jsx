@@ -112,10 +112,10 @@ export const selectCls = 'w-full h-9 ' + selectBare
 
 export function Segmented({ value, onChange, options, className }) {
   return (
-    <div className={cx('inline-flex rounded-lg bg-subtle p-0.5 ring-1 ring-line', className)}>
+    <div className={cx('inline-flex rounded-lg bg-track p-0.5', className)}>
       {options.map(([v, l]) => (
         <button key={v} type="button" onClick={() => onChange(v)}
-          className={cx('h-7 px-2.5 rounded-md text-[12.5px] font-medium cursor-pointer transition-colors', value === v ? 'bg-surface text-ink shadow-[0_1px_2px_rgb(16_32_28/.12)]' : 'text-muted hover:text-ink')}>{l}</button>
+          className={cx('h-7 px-2.5 rounded-md text-[12.5px] font-medium cursor-pointer transition-colors', value === v ? 'bg-surface text-ink shadow-[0_1px_2px_rgb(16_32_28/.14)] ring-1 ring-line' : 'text-muted hover:text-ink')}>{l}</button>
       ))}
     </div>
   )

@@ -5,6 +5,7 @@
   --color-surface: var(--surface);
   --color-subtle: var(--subtle);
   --color-lane: var(--lane);
+  --color-track: var(--track);
   --color-ink: var(--ink);
   --color-ink-2: var(--ink-2);
   --color-muted: var(--muted);
@@ -27,18 +28,19 @@
 /* Mint, light only */
 :root {
   color-scheme: light;
-  --canvas: #bfe5d4;
+  --canvas: #e3ede8;
   --surface: #ffffff;
-  --subtle: #f0f7f3;
-  --lane: #e4f3ec;
+  --subtle: #f1f6f3;
+  --lane: #f4f8f6;
+  --track: #d8e4de;
   --ink: #08110f;
   --ink-2: #1f2d29;
   --muted: #4d5f59;
-  --line: #d8e6df;
-  --line-strong: #b4c9c0;
+  --line: #dbe5e0;
+  --line-strong: #b9cbc3;
   --brand: #0b7f6a;
   --brand-strong: #075f4f;
-  --brand-soft: #d2f1e6;
+  --brand-soft: #dcf2ea;
   --accent: #e8614d;
   --accent-soft: #fde7e3;
   --warn: #c2410c;
@@ -58,30 +60,25 @@ body {
   -webkit-font-smoothing: antialiased;
   text-rendering: optimizeLegibility;
   background-color: var(--canvas);
-  /* faint line doodles: files, checks, stars, clips, squiggles */
-  background-image:
-    radial-gradient(1100px 560px at 100% -10%, rgb(255 255 255 / .5), transparent 60%),
-    radial-gradient(900px 520px at -10% 110%, rgb(11 127 106 / .22), transparent 60%),
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240' viewBox='0 0 240 240' fill='none' stroke='%23075f4f' stroke-width='1.4' stroke-linecap='round' stroke-linejoin='round' opacity='.13'%3E%3Cpath d='M22 30h18l8 8v24H22z'/%3E%3Cpath d='M40 30v8h8'/%3E%3Cpath d='M27 47h14M27 53h10'/%3E%3Cpath d='M150 26l4 9 10 1-7 7 2 10-9-5-9 5 2-10-7-7 10-1z'/%3E%3Cpath d='M96 90c6-8 14-8 20 0s14 8 20 0 14-8 20 0'/%3E%3Ccircle cx='200' cy='110' r='12'/%3E%3Cpath d='M194 110l4 4 8-8'/%3E%3Cpath d='M40 150l10 10M50 150l-10 10'/%3E%3Cpath d='M120 160h34v26h-34z'/%3E%3Cpath d='M120 168h34M130 160v26'/%3E%3Cpath d='M200 190a10 10 0 1 1-6-9'/%3E%3Cpath d='M64 206c4-6 10-6 14 0'/%3E%3Cpath d='M80 116l-9 9a5 5 0 0 0 7 7l12-12a8 8 0 0 0-11-11l-12 12'/%3E%3Ccircle cx='180' cy='60' r='2'/%3E%3Ccircle cx='100' cy='220' r='2'/%3E%3Ccircle cx='16' cy='110' r='2'/%3E%3C/svg%3E");
+  /* one quiet light from the top; no pattern, so the cards carry the page */
+  background-image: linear-gradient(180deg, rgb(255 255 255 / .55), transparent 320px);
   background-attachment: fixed;
 }
 *:focus-visible { outline: 2px solid var(--brand); outline-offset: 2px; }
 ::selection { background: #a8e6d2; }
 
-/* cards sit on the mint canvas with a soft layered shadow */
+/* white cards on a calm mint canvas */
 .panel {
   background: var(--surface);
-  border: 1px solid rgb(255 255 255 / .7);
-  box-shadow:
-    0 0 0 1px rgb(7 60 50 / .07),
-    0 2px 0 rgb(7 95 79 / .06),
-    0 12px 28px -14px rgb(7 95 79 / .38);
+  border: 1px solid var(--line);
+  box-shadow: 0 1px 2px rgb(16 40 34 / .05), 0 6px 16px -12px rgb(16 40 34 / .22);
 }
 .raise {
-  box-shadow: 0 0 0 1px rgb(8 17 15 / .09), 0 2px 0 rgb(7 95 79 / .07), 0 3px 8px -4px rgb(7 95 79 / .18);
+  border: 1px solid transparent;
+  box-shadow: 0 0 0 1px rgb(16 40 34 / .09), 0 1px 2px rgb(16 40 34 / .06);
   transition: box-shadow .15s ease, transform .15s ease;
 }
-.raise:hover { box-shadow: 0 0 0 1px rgb(11 127 106 / .35), 0 2px 0 rgb(7 95 79 / .08), 0 10px 20px -8px rgb(7 95 79 / .32); transform: translateY(-1px); }
+.raise:hover { box-shadow: 0 0 0 1px rgb(11 127 106 / .4), 0 4px 12px -6px rgb(16 40 34 / .25); }
 .pop-shadow { box-shadow: 0 0 0 1px rgb(16 32 28 / .06), 0 24px 48px -16px rgb(16 32 28 / .3), 0 4px 10px rgb(16 32 28 / .06); }
 .btn-3d { box-shadow: inset 0 1px 0 rgb(255 255 255 / .18), 0 1px 0 rgb(0 0 0 / .08), 0 2px 6px -2px rgb(7 95 79 / .55); }
 
@@ -105,7 +102,6 @@ body {
 }
 
 .lane {
-  background: rgb(240 249 245 / .82);
-  box-shadow: inset 0 0 0 1px rgb(255 255 255 / .9), 0 1px 0 rgb(7 95 79 / .08), 0 8px 20px -14px rgb(7 95 79 / .35);
-  backdrop-filter: blur(6px);
+  background: var(--lane);
+  border: 1px solid var(--line);
 }

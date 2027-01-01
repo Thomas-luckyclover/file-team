@@ -34,21 +34,22 @@ export default function TasksView(props) {
 
   const overdue = tasks.filter(isOverdue).length
   const review = tasks.filter((t) => t.status === 'review').length
-  const chips = [['all', 'Tất cả'], ['overdue', `Quá hạn${overdue ? ' ' + overdue : ''}`], perm.manage && ['review', `Chờ duyệt${review ? ' ' + review : ''}`], perm.manage && ['none', 'Chưa giao']].filter(Boolean)
+  const chips = [['all', 'Tất cả'], ['overdue', 'Quá hạn', overdue, 'bg-danger'], perm.manage && ['review', 'Chờ duyệt', review, 'bg-warn'], perm.manage && ['none', 'Chưa giao']].filter(Boolean)
   const who = filter.includes('@') ? filter : 'all'
 
   return (
     <div className="flex-1 min-h-0 flex flex-col gap-3">
       <div className="flex flex-wrap items-center gap-2">
-        <Segmented value={mode} onChange={setMode} options={[['board', 'Theo cột'], ['sheet', 'Bảng kiểm']]} className="bg-white" />
+        <Segmented value={mode} onChange={setMode} options={[['board', 'Theo cột'], ['sheet', 'Bảng kiểm']]} />
         {!perm.manage && <span className="text-[12.5px] text-ink-2">Những việc được giao cho bạn</span>}
         {mode === 'board' && (
-          <div className="flex items-center gap-1 overflow-x-auto no-scrollbar max-w-full">
-            {chips.map(([id, label]) => (
-              <button key={id} onClick={() => setFilter(id)}
-                className={cx('h-8 px-3 rounded-full text-[12.5px] font-medium whitespace-nowrap cursor-pointer transition-colors',
-                  filter === id ? (id === 'overdue' ? 'bg-danger text-white' : id === 'review' ? 'bg-warn text-white' : 'bg-ink text-white') : 'bg-white text-ink-2 hover:text-ink ring-1 ring-inset ring-line-strong/60 shadow-[0_1px_0_rgb(7_95_79/.06)]',
-                  id === 'overdue' && overdue && filter !== id && '!text-danger', id === 'review' && review && filter !== id && '!text-warn')}>{label}</button>
+          <div className="inline-flex flex-wrap rounded-lg bg-track p-0.5" role="group" aria-label="Lọc việc">
+            {chips.map(([id, label, n, tone]) => (
+              <button key={id} onClick={() => setFilter(id)} aria-pressed={filter === id}
+                className={cx('inline-flex items-center gap-1.5 h-7 px-2.5 rounded-md text-[12.5px] font-medium whitespace-nowrap cursor-pointer transition-colors',
+                  filter === id ? 'bg-surface text-ink shadow-[0_1px_2px_rgb(16_32_28/.14)] ring-1 ring-line' : 'text-muted hover:text-ink')}>
+                {label}{n > 0 && <span className={cx('min-w-4.5 h-4.5 px-1 rounded-full text-[11px] font-semibold tabular-nums leading-[18px] text-white', tone)}>{n}</span>}
+              </button>
             ))}
           </div>
         )}
@@ -111,23 +112,21 @@ function Lane({ s, tasks, all, code, nameOf, me, manage, onOpen, onQuickAdd, onM
       onDragOver={(e) => { if ([...e.dataTransfer.types].includes(DRAG)) { e.preventDefault(); setOver(true) } }}
       onDragLeave={(e) => !e.currentTarget.contains(e.relatedTarget) && setOver(false)} onDrop={drop}
       className={cx('lane snap-start w-[min(284px,84vw)] lg:w-auto lg:flex-1 lg:min-w-0 shrink-0 max-h-full flex flex-col rounded-2xl', over && 'ring-2 ring-brand')}>
-      <span className="h-1 mx-3 rounded-b-full shrink-0" style={{ background: s.color }} aria-hidden />
-      <header className="flex items-center gap-2 px-3 h-11 shrink-0">
-        <span className="inline-flex items-center gap-1.5 h-6 pl-1.5 pr-2 rounded-md text-[12.5px] font-semibold" style={{ background: s.soft, color: s.color }}>
-          <Icon size={14} strokeWidth={2.5} />{s.label}
-        </span>
-        <span className="text-[12px] font-semibold text-ink-2 tabular-nums">{tasks.length}</span>
+      <header className="flex items-center gap-2 px-3.5 h-11 shrink-0">
+        <Icon size={15} strokeWidth={2.25} style={{ color: s.color }} aria-hidden />
+        <h2 className="text-[13.5px] font-semibold">{s.label}</h2>
+        <span className="text-[12.5px] text-muted tabular-nums">{tasks.length}</span>
       </header>
       <div className="flex-1 min-h-0 overflow-y-auto thin-scroll px-2 pb-1 space-y-2">
         {tasks.map((t) => <TaskCard key={t.id} t={t} code={code} who={nameOf(t.assignee)} drag={t.status !== 'done' ? manage || t.assignee === me : manage} onOpen={() => onOpen(t)} />)}
-        {!tasks.length && !adding && <div className="rounded-xl border border-dashed border-line-strong/70 py-5 text-center text-[12.5px] text-muted">Chưa có việc</div>}
+        {!tasks.length && !adding && <p className="py-4 text-center text-[12.5px] text-muted">Chưa có việc</p>}
       </div>
       {manage && s.id !== 'done' && <div className="p-2 pt-1">
         {adding ? (
-          <form onSubmit={submit} className="rounded-xl bg-surface p-2 pop-shadow">
+          <form onSubmit={submit} className="raise rounded-xl bg-surface p-2 focus-within:outline-2 focus-within:outline-brand">
             <textarea autoFocus rows={2} value={title} onChange={(e) => setTitle(e.target.value)} maxLength={200} placeholder="Tên việc"
               onKeyDown={(e) => { if (e.key === 'Enter' && !e.shiftKey) submit(e); if (e.key === 'Escape') setAdding(false) }}
-              className="w-full resize-none outline-none text-[13.5px] leading-snug px-1" />
+              className="w-full resize-none outline-none focus-visible:outline-none text-[13.5px] leading-snug px-1 placeholder:text-muted/70" />
             <div className="flex justify-end gap-1.5 mt-1">
               <Button size="sm" variant="ghost" type="button" onClick={() => { setAdding(false); setTitle('') }}>Hủy</Button>
               <Button size="sm" variant="primary" type="submit" disabled={!title.trim()}>Thêm</Button>
@@ -135,7 +134,7 @@ function Lane({ s, tasks, all, code, nameOf, me, manage, onOpen, onQuickAdd, onM
           </form>
         ) : (
           <button onClick={() => setAdding(true)}
-            className="w-full flex items-center gap-1.5 rounded-lg h-9 px-2 text-[13px] text-muted hover:text-ink hover:bg-white/80 transition-colors cursor-pointer">
+            className="w-full flex items-center gap-1.5 rounded-lg h-9 px-2 text-[13px] font-medium text-ink-2 hover:text-ink hover:bg-white transition-colors cursor-pointer">
             <Plus size={15} /> Thêm việc
           </button>
         )}
@@ -173,7 +172,7 @@ function TaskCard({ t, code, who, drag, onOpen }) {
     <article draggable={drag} onDragStart={(e) => { e.dataTransfer.setData(DRAG, t.id); e.dataTransfer.effectAllowed = 'move' }}
       onClick={onOpen} onKeyDown={(e) => (e.key === 'Enter' || e.key === ' ') && (e.preventDefault(), onOpen())} tabIndex={0} role="button"
       aria-label={`Mở việc ${t.title}`}
-      className={cx('raise relative rounded-xl bg-surface p-3 cursor-pointer outline-none focus-visible:ring-2 focus-visible:ring-brand overflow-hidden', late && 'bg-[#fff8f8]', t.status === 'done' && 'opacity-80')}>
+      className={cx('raise relative rounded-xl bg-surface p-3 cursor-pointer outline-none focus-visible:ring-2 focus-visible:ring-brand overflow-hidden', t.status === 'done' && 'opacity-80')}>
       {late && <span className="absolute left-0 inset-y-0 w-1 bg-danger" aria-hidden />}
       <div className="flex items-center gap-2 text-[11.5px] text-muted">
         <span className="font-semibold tabular-nums tracking-wide text-ink-2/80">{code}-{t.number}</span>
