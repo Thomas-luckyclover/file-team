@@ -3,7 +3,7 @@ import { CheckCircle2, ChevronLeft, ChevronRight, CornerUpLeft, Plus } from 'luc
 import { DIFFICULTY, DIFF } from '../lib/rules'
 import { addDays, fmtDay, todayStr, weekStart, weekday } from '../lib/utils'
 import { STATUSES, DueChip, isOverdue } from './TasksView'
-import { Avatar, Button, IconButton, Segmented, cx, selectCls } from './ui'
+import { Avatar, Button, IconButton, Segmented, cx, selectBare } from './ui'
 
 const DIFF_STYLE = {
   easy: 'bg-[#e7f8f0] text-[#065f46]',
@@ -101,7 +101,7 @@ export default function ChecklistView({ project, tasks, people, me, perm, isAdmi
                     <Td onClick={(e) => e.stopPropagation()}>
                       {t.status !== 'done' && (perm.manage || t.assignee === me) ? (
                         <select value={t.status} onChange={(e) => onStatus(t, e.target.value)} aria-label="Trạng thái"
-                          className={cx(selectCls, 'h-7 w-[118px] text-[12.5px] font-medium pl-2')} style={{ color: S[t.status].color }}>
+                          className={cx(selectBare, 'h-7 w-[118px] text-[12.5px] font-medium')} style={{ color: S[t.status].color }}>
                           {STATUSES.filter((s) => s.id !== 'done').map((s) => <option key={s.id} value={s.id}>{s.label}</option>)}
                         </select>
                       ) : <StatusPill s={S[t.status]} />}
@@ -169,11 +169,11 @@ function AddRow({ people, me, nameOf, cols, defaultWho, onCancel, onAdd }) {
           <input autoFocus value={title} onChange={(e) => setTitle(e.target.value)} maxLength={200} placeholder="Tên việc, nhấn Enter để thêm"
             onKeyDown={(e) => e.key === 'Escape' && onCancel()} aria-label="Tên việc"
             className="flex-1 min-w-[220px] h-8 rounded-lg border border-line-strong bg-surface px-2.5 text-[13px] outline-none focus:border-brand" />
-          <select value={who} onChange={(e) => setWho(e.target.value)} aria-label="Người làm" className={cx(selectCls, 'h-8 w-[160px] text-[13px]')}>
+          <select value={who} onChange={(e) => setWho(e.target.value)} aria-label="Người làm" className={cx(selectBare, 'h-8 w-[160px] text-[13px]')}>
             <option value="">Chưa giao</option>
             {people.map((m) => <option key={m.email} value={m.email}>{m.email === me ? `${nameOf(m.email)} (bạn)` : nameOf(m.email)}</option>)}
           </select>
-          <select value={diff} onChange={(e) => setDiff(e.target.value)} aria-label="Độ khó" className={cx(selectCls, 'h-8 w-[150px] text-[13px]')}>
+          <select value={diff} onChange={(e) => setDiff(e.target.value)} aria-label="Độ khó" className={cx(selectBare, 'h-8 w-[150px] text-[13px]')}>
             {DIFFICULTY.map((d) => <option key={d.id} value={d.id}>{d.label}, {d.points} điểm</option>)}
           </select>
           <Button size="sm" variant="primary" type="submit" disabled={busy || !title.trim()}>Thêm</Button>

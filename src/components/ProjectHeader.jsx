@@ -1,5 +1,5 @@
 import { Download, FolderClosed, KanbanSquare, LayoutDashboard, Trophy, Lock, LockOpen, Menu as MenuIcon, MoreHorizontal, PenLine, Search, Trash2, UserPlus, X } from 'lucide-react'
-import { AvatarStack, Badge, IconButton, Menu, cx, inputCls } from './ui'
+import { AvatarStack, Badge, IconButton, Menu, cx, fieldCls } from './ui'
 
 export const TABS = [
   ['tasks', 'Công việc', KanbanSquare],
@@ -59,7 +59,7 @@ export default function ProjectHeader({ project, people, perm, isMember, tab, se
         {SEARCHABLE.includes(tab) && <div className="relative hidden md:block w-56 pb-2">
           <Search size={15} className="absolute left-2.5 top-[10px] text-muted pointer-events-none" />
           <input value={q} onChange={(e) => setQ(e.target.value)} placeholder={tab === 'files' ? 'Tìm tệp' : 'Tìm việc'} aria-label="Tìm"
-            className={cx(inputCls, 'h-8 pl-8 pr-7 text-[13px] bg-subtle border-transparent')} />
+            className={cx(fieldCls, 'w-full h-8 pl-8 pr-7 text-[13px] bg-subtle border-transparent')} />
           {q && <button aria-label="Xóa nội dung tìm" onClick={() => setQ('')} className="absolute right-2 top-[9px] text-muted hover:text-ink cursor-pointer"><X size={14} /></button>}
         </div>}
       </div>
@@ -71,7 +71,7 @@ export function MobileSearch({ q, setQ, placeholder }) {
   return (
     <div className="relative md:hidden">
       <Search size={15} className="absolute left-2.5 top-[10px] text-muted pointer-events-none" />
-      <input value={q} onChange={(e) => setQ(e.target.value)} placeholder={placeholder} aria-label="Tìm" className={cx(inputCls, 'h-9 pl-8')} />
+      <input value={q} onChange={(e) => setQ(e.target.value)} placeholder={placeholder} aria-label="Tìm" className={cx(fieldCls, 'w-full h-9 pl-8')} />
     </div>
   )
 }

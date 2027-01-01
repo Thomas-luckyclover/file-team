@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { ShieldCheck, X } from 'lucide-react'
 import { isEmail } from '../lib/utils'
-import { Avatar, Badge, Button, IconButton, Modal, ModalHeader, inputCls, selectCls, cx } from './ui'
+import { Avatar, Badge, Button, IconButton, Modal, ModalHeader, fieldCls, selectBare, cx } from './ui'
 
 export default function MembersDialog({ project, members, admins = [], me, perm, onJoin, onClose, onAdd, onRole, onRemove }) {
   const [email, setEmail] = useState('')
@@ -29,11 +29,11 @@ export default function MembersDialog({ project, members, admins = [], me, perm,
       )}
       <div className="px-5 sm:px-6 pb-2">
         {perm.manage ? (
-          <form onSubmit={add} className="flex gap-2">
+          <form onSubmit={add} className="flex flex-wrap sm:flex-nowrap gap-2">
             <input value={email} onChange={(e) => setEmail(e.target.value)} type="email" placeholder="Gmail của người bạn muốn thêm" aria-label="Email"
-              className={cx(inputCls, 'flex-1 min-w-0')} />
+              className={cx(fieldCls, 'h-9 flex-1 min-w-[200px]')} />
             {perm.admin && (
-              <select value={role} onChange={(e) => setRole(e.target.value)} className={cx(selectCls, 'w-auto')} aria-label="Vai trò">
+              <select value={role} onChange={(e) => setRole(e.target.value)} className={cx(selectBare, 'h-9 w-[132px] shrink-0')} aria-label="Vai trò">
                 <option value="member">Thành viên</option>
                 <option value="lead">Trưởng dự án</option>
               </select>
@@ -58,7 +58,7 @@ export default function MembersDialog({ project, members, admins = [], me, perm,
               </div>
               {perm.admin ? (
                 <select value={m.role} onChange={(e) => onRole(m.email, e.target.value)} aria-label={`Vai trò của ${m.name}`}
-                  className={cx(selectCls, 'h-8 w-auto text-[12.5px]')}>
+                  className={cx(selectBare, 'h-8 w-[124px] shrink-0 text-[12.5px]')}>
                   <option value="member">Thành viên</option>
                   <option value="lead">Trưởng dự án</option>
                 </select>

@@ -104,8 +104,11 @@ export function Field({ label, hint, children, className }) {
   )
 }
 
-export const inputCls = 'w-full h-9 rounded-lg border border-line-strong bg-surface px-3 text-[14px] text-ink placeholder:text-muted/70 focus:border-brand focus:ring-3 focus:ring-brand/12 outline-none transition disabled:bg-subtle disabled:text-muted'
-export const selectCls = inputCls + ' pr-8 cursor-pointer disabled:cursor-not-allowed'
+// fieldCls has no width or height, so callers can size it without class conflicts
+export const fieldCls = 'rounded-lg border border-line-strong bg-surface px-3 text-[14px] text-ink placeholder:text-muted/70 focus:border-brand focus:ring-3 focus:ring-brand/12 outline-none transition disabled:bg-subtle disabled:text-muted'
+export const inputCls = 'w-full h-9 ' + fieldCls
+export const selectBare = fieldCls + ' pr-8 cursor-pointer disabled:cursor-not-allowed'
+export const selectCls = 'w-full h-9 ' + selectBare
 
 export function Segmented({ value, onChange, options, className }) {
   return (
